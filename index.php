@@ -1,7 +1,7 @@
 <?php
 // --- 1. PROCESAMIENTO DE DATOS (BACKEND) ---
 // Nos conectamos antes de mostrar nada HTML para poder guardar/borrar
-$conn = new mysqli("localhost", "root", "72179288Alan.", "Proyecto");
+$conn = new mysqli("localhost", "root", "xxxxx", "Proyecto");
 if ($conn->connect_error) die("Error de conexión");
 
 // A) Lógica para AGREGAR IPs

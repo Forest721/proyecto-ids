@@ -6,20 +6,18 @@ from cola import cola
 from metodosNumericos import interpolacion_lagrange, regla_trapecio
 from arbol import ArbolLista 
 
-# CONFIGURACIÓN BD 
 db_config = {
     'host': 'localhost',
     'user': 'root',
-    'password': '72179288Alan.', 
+    'password': 'xxxx', 
     'database': 'Proyecto'
 }
 
-# ESTRUCTURAS 
+
 trafico = cola(10) 
 blacklist = ArbolLista()
 conteo_paquetes = 0
 
-# 🔥 --- 1. FUNCIÓN: CARGAR LISTA BLANCA (VIPs) --- 🔥
 def cargar_whitelist():
     ips_en_memoria = []
     try:
@@ -37,7 +35,7 @@ def cargar_whitelist():
         print(f"Error cargando Whitelist: {err}")
         return []
 
-# Cargando la lista negra 
+
 def cargar_blacklist_inicial():
     try:
         conn = mysql.connector.connect(**db_config)
@@ -81,14 +79,15 @@ def guardar_bloqueo_permanente(ip):
     except mysql.connector.Error:
         pass
 
-# --- FUNCIÓN CALLBACK FINAL ---
+
+# funcion final 
 def procesar_paquete(packet):
     global conteo_paquetes # Variable global para contar paquetes
     
     if IP in packet:
         ip_origen = packet[IP].src   #ve si dentro del paquete hay un bloque IP y saca la ip de origen(src)
         
-        # 1. FILTRO DE LISTA BLANCA (VIPs)
+        # 1. FILTRO DE LISTA BLANCA
         if ip_origen in WHITELIST_CACHE:
             print(f"✅ [VIP] Paquete de {ip_origen} ignorado.")
             return 
@@ -105,7 +104,7 @@ def procesar_paquete(packet):
         dato = {'tiempo': conteo_paquetes, 'bytes': tamano_bytes}
         trafico.encolar(dato)
         
-        # 4. ANÁLISIS MATEMÁTICO
+        # 4. ANÁLISIS 
         
         if trafico.esta_llena():
             datos = trafico.obtener_datos()
@@ -128,7 +127,7 @@ def procesar_paquete(packet):
             except:
                 prediccion = 0 
 
-            #  FILTRO DE CORDURA v2.0 
+            #  FILTRO PARA EVITAR DATOS NEGATIVOS
             if prediccion < 0: 
                 prediccion = 0
             
@@ -156,8 +155,7 @@ def procesar_paquete(packet):
                 guardar_bloqueo_permanente(ip_origen)
                 print(f"   🔨 IP {ip_origen} AÑADIDA A BLACKLIST.")
 
-# --- INICIO ---
-# --- CARGA INICIAL DE DATOS ---
+
 print("--- 🔄 SINCRONIZANDO CON BASE DE DATOS ---")
 WHITELIST_CACHE = cargar_whitelist()
 cargar_blacklist_inicial() # llama a la funcion solo para meter los datos en la variable blacklist ya que cuando la creamos esta vacia
@@ -174,7 +172,7 @@ except PermissionError:
 
 
 
-#como se ve un paquete 
+#como se ve un paquete cuando lo sniffeamos con scapy
     """
  ###[ Ethernet ]### 
   dst       = a4:bb:6d:4e:12:00   (La MAC de tu tarjeta de red)
